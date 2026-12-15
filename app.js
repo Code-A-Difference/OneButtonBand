@@ -121,12 +121,12 @@ function renderEditor(scanIndex=0){
  $('editor-reset').textContent='Reset '+names[editor.instrument]+' melody';$('editor-undo').disabled=!melodies.history.length;
  $('editor-preview').textContent=state.running?'Pause preview':'Preview with the band';
  state.scanIndex=scanIndex;updateScan();restartScan();
- if(editor.open){$('pick').querySelector('small').textContent='Press Space or Enter, or tap here to choose the highlighted edit';announce($('editor-title').textContent);if(!state.scan)area.querySelector('button')?.focus();}
+ if(editor.open){$('pick').querySelector('small').textContent='Press Space or Enter, or tap here to choose the highlighted edit';announce($('editor-title').textContent);if(!state.scan||state.tabbed)area.querySelector('button')?.focus();}
  else $('pick').querySelector('small').textContent='Press Space or Enter, or tap here to select';
 }
 function openEditor(){stopBand('');editor.open=true;editor.screen='instrument';renderEditor();if(state.scan)$('pick').focus();else $('editor-choices').querySelector('button').focus();}
 function closeEditor(){editor.open=false;renderEditor();if(state.scan)$('pick').focus();else $('edit-melodies').focus();announce('Melody editor closed.');}
-function scanChoices(){return editor.open?[...$('editor-choices').querySelectorAll('button'),...$('editor-actions').querySelectorAll('button:not([hidden])')].filter(button=>!button.disabled):[...pads,$('play'),$('clear'),$('edit-melodies')];}
+function scanChoices(){return editor.open?[...$('editor-choices').querySelectorAll('button'),...$('editor-actions').querySelectorAll('button:not([hidden])')].filter(button=>!button.disabled):[...pads,$('play'),$('clear'),$('edit-melodies'),$('mute'),$('scan-toggle')];}
 function updateScan(){
  document.querySelectorAll('.scanned').forEach(el=>el.classList.remove('scanned'));
  const choices=scanChoices();state.scanIndex=state.scanIndex%Math.max(1,choices.length);const current=choices[state.scanIndex];
@@ -147,17 +147,22 @@ $('editor-reset').addEventListener('click',()=>{if(melodies.reset(editor.instrum
 $('mute').addEventListener('click',()=>{state.muted=!state.muted;applyVolume();paint();announce(state.muted?'Sound muted.':'Sound unmuted.');});
 $('volume').addEventListener('input',event=>{state.volume=Number(event.target.value)/100;applyVolume();paint();});
 $('motion').addEventListener('change',event=>{state.motion=event.target.checked;lastBeat=-1;paint();if(!state.motion){document.querySelectorAll('.beat').forEach(el=>el.classList.remove('on'));pads.forEach(el=>el.classList.remove('playing'));}});
-$('scan-toggle').addEventListener('click',()=>{state.scan=!state.scan;state.scanIndex=0;$('scan-toggle').setAttribute('aria-checked',String(state.scan));$('scan-state').textContent=state.scan?'Deactivate one-button mode':'Activate one-button mode';$('scan-panel').hidden=!state.scan;updateScan();restartScan();if(state.scan){$('pick').focus();announce('One-button mode on. Press Space or Enter to choose the highlighted action.');}else announce('One-button mode off.');});
+$('scan-toggle').addEventListener('click',()=>{state.scan=!state.scan;state.scanIndex=0;$('scan-toggle').setAttribute('aria-checked',String(state.scan));$('scan-state').textContent=state.scan?'Deactivate one-button mode':'Activate one-button mode';$('scan-panel').hidden=!state.scan;updateScan();restartScan();if(state.scan){$('pick').focus();announce('One-button mode on. Press Space or Enter to choose the highlighted action.');}else{$('scan-toggle').focus({preventScroll:true});announce('One-button mode off. Press Space or Enter to turn it on again.');}});
 $('pick').addEventListener('click',selectScan);
 $('scan-speed').addEventListener('input',()=>{
  const seconds=Number($('scan-speed').value)/1000;
  const label=seconds+(seconds===1?' second':' seconds');
  $('scan-speed-out').textContent=label;$('scan-speed').setAttribute('aria-valuetext',label);restartScan();
 });
+// A control reached with Tab keeps its own Space and Enter. Focus left behind by a click does not count.
+document.addEventListener('pointerdown',()=>{state.tabbed=false;});
 document.addEventListener('keydown',event=>{
+ if(event.key==='Tab')state.tabbed=true;
  if(event.ctrlKey||event.altKey||event.metaKey)return;
  const tag=event.target.tagName;if(['INPUT','SELECT','TEXTAREA'].includes(tag)||event.target.isContentEditable)return;
  const switchKey=event.code==='Space'||event.key==='Enter';
+ const ownControl=state.tabbed&&['BUTTON','A','SUMMARY'].includes(tag)&&event.target.id!=='pick';
+ if(switchKey&&ownControl)return;
  if(state.scan&&switchKey){event.preventDefault();if(!event.repeat)selectScan();return;}
  if(event.repeat)return;
  if(event.key==='Escape'){event.preventDefault();stopBand();}

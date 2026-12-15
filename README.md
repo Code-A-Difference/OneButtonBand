@@ -2,7 +2,7 @@
 
 A musical playground where you combine drums, bass, keys, bells, trumpet, guitar, flute and shaker into a synchronized band. Add or remove instruments while they play, pause and resume the music, clear the band, or adjust and mute the volume.
 
-One-button mode is enabled by default. A highlight moves between instruments and playback controls, letting you choose an action with Space or Enter, a compatible switch, or the large selection button. Space and Enter select the highlighted action without needing Tab, except while you are using a text field or preference input. The scanning speed is adjustable, and one-button mode can be deactivated. Instruments also support direct clicks and keyboard shortcuts.
+One-button mode is enabled by default. A highlight moves between instruments and playback controls, letting you choose an action with Space or Enter, a compatible switch, or the large selection button. Space and Enter select the highlighted action without needing Tab. If you use Tab to reach another button, link or field, the keys work that control instead. The scanning speed is adjustable, and one-button mode can be deactivated. Instruments also support direct clicks and keyboard shortcuts.
 
 The moving beat can be turned off. Music pauses when you leave the tab and waits for you to resume.
 
